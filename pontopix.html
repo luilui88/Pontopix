@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>PontoPix — Máquina de Cartão e Pix</title>
+  <style>
+    :root {
+      --primary: #00875a;
+      --primary-hover: #006f4a;
+      --primary-vibrant: #00b884;
+      --primary-soft: #e3f5ee;
+      --primary-dark: #065a3d;
+      --obsidian: #0d1b16;
+      --muted: #4f635b;
+      --bg: #f3f7f5;
+      --surface: #ffffff;
+      --surface-alt: #ebf1ee;
+      --outline: #d5dfda;
+      --amber: #b45309;
+      --amber-bg: #fef3c7;
+      --error: #dc2626;
+      --error-bg: #fee2e2;
+      --info: #1d4ed8;
+      --info-bg: #dbeafe;
+      --radius: 20px;
+      --shadow: 0 8px 28px rgba(13, 27, 22, 0.08);
+      --mono: ui-monospace, SFMono-Regular, "JetBrains Mono", Menlo, Consolas, monospace;
+      --sans: "Plus Jakarta Sans", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      margin: 0;
+      font-family: var(--sans);
+      background:
+        radial-gradient(circle at top right, rgba(0, 184, 132, 0.14), transparent 36%),
+        radial-gradient(circle at bottom left, rgba(13, 27, 22, 0.08), transparent 40%),
+        var(--bg);
+      color: var(--obsidian);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100dvh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.08);
+    }
+
+    @media (min-width: 520px) {
+      body { padding: 20px 12px; }
+      .app-shell {
+        min-height: calc(100dvh - 40px);
+        max-height: 900px;
+        border-radius: 32px;
+        overflow: hidden;
+        border: 1px solid rgba(13, 27, 22, 0.08);
+      }
+    }
+
+    .screen {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 16px 96px;
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .screen.active { display: flex; }
+
+    .row { display: flex; align-items: center; gap: 10px; }
+    .between { justify-content: space-between; }
+    .grow { flex: 1; min-width: 0; }
+    .col { display: flex; flex-direction: column; }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .store-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .store-name { font-size: 16px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .store-sub { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 0;
+      cursor: pointer;
+      min-height: 36px;
+      white-space: nowrap;
+    }
+    .pill.ok { background: var(--primary-soft); color: var(--primary-dark); }
+    .pill.warn { background: var(--amber-bg); color: var(--amber); }
+    .pill.err { background: var(--error-bg); color: var(--error); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      border: 1px solid rgba(13, 27, 22, 0.04);
+    }
+
+    .amount-card {
+      background: linear-gradient(180deg, #ffffff 0%, #eff8f4 100%);
+      text-align: center;
+      padding: 18px 18px 16px;
+    }
+
+    .eyebrow {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .amount-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      gap: 8px;
+      margin: 8px 0 10px;
+    }
+
+    .amount-symbol {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .amount-value {
+      font-family: var(--mono);
+      font-size: 40px;
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      color: var(--obsidian);
+    }
+    .amount-value.empty { color: rgba(79, 99, 91, 0.42); }
+
+    .desc-chip {
+      border: 0;
+      background: var(--surface-alt);
+      color: var(--muted);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .methods {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+
+    .method-btn {
+      border: 1.5px solid var(--outline);
+      background: var(--surface);
+      color: var(--obsidian);
+      border-radius: 16px;
+      padding: 10px 4px;
+      min-height: 58px;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .method-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(0, 135, 90, 0.25);
+    }
+
+    .installments {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .inst-chip {
+      border: 1.5px solid var(--outline);
+      background: var(--surface);
+      border-radius: 12px;
+      padding: 6px 12px;
+      min-width: 60px;
+      text-align: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      font-family: inherit;
+    }
+    .inst-chip.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--primary-dark);
+    }
+    .inst-chip b { display: block; font-size: 13px; }
+    .inst-chip span { font-size: 10px; color: var(--muted); }
+
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .key-btn {
+      height: 56px;
+      border-radius: 16px;
+      border: 1px solid rgba(13, 27, 22, 0.05);
+      background: var(--surface);
+      color: var(--obsidian);
+      font-family: var(--mono);
+      font-size: 23px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 2px 6px rgba(13, 27, 22, 0.04);
+      transition: transform 0.06s ease, background 0.12s ease;
+    }
+    .key-btn:active { transform: scale(0.96); background: var(--primary-soft); }
+    .key-btn.alt { background: var(--surface-alt); font-size: 18px; }
+
+    .btn {
+      width: 100%;
+      min-height: 54px;
+      border: 0;
+      border-radius: 16px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.08s ease, background 0.15s ease;
+      padding: 12px 16px;
+    }
+    .btn:active { transform: scale(0.985); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 8px 18px rgba(0, 135, 90, 0.24); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn-outline { background: transparent; color: var(--obsidian); border: 1.5px solid var(--outline); min-height: 48px; }
+    .btn-ghost { background: transparent; color: var(--error); min-height: 42px; font-size: 14px; }
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .hero-bank {
+      background:
+        radial-gradient(circle at 85% 20%, rgba(16, 212, 155, 0.32), transparent 45%),
+        linear-gradient(135deg, #071913 0%, #0d3326 60%, #061812 100%);
+      color: #fff;
+      border-radius: 26px;
+      padding: 20px;
+      box-shadow: 0 14px 32px rgba(7, 25, 19, 0.28);
+    }
+    .hero-balance {
+      font-family: var(--mono);
+      font-size: 32px;
+      font-weight: 800;
+      margin: 6px 0 4px;
+    }
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-top: 16px;
+    }
+    .metric {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 8px 10px;
+    }
+    .metric small { display: block; font-size: 10px; color: rgba(255,255,255,0.72); }
+    .metric b { font-family: var(--mono); font-size: 12px; display: block; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    h1 { font-size: 24px; margin: 0; letter-spacing: -0.4px; }
+    h2 { font-size: 16px; margin: 0; }
+    p.sub { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
+
+    label.field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1.5px solid var(--outline);
+      background: #fff;
+      color: var(--obsidian);
+      font-family: inherit;
+      font-size: 14px;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--primary); }
+    .hint { font-size: 12px; font-weight: 500; }
+    .hint.ok { color: var(--primary); }
+    .hint.err { color: var(--error); }
+
+    .chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; }
+    .chip {
+      border: 1.5px solid var(--outline);
+      background: var(--surface);
+      color: var(--obsidian);
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .chip.active { background: var(--primary-soft); border-color: var(--primary); color: var(--primary-dark); }
+
+    .callout {
+      border-radius: 14px;
+      padding: 12px;
+      font-size: 12px;
+      line-height: 1.45;
+      font-weight: 500;
+    }
+    .callout.info { background: var(--info-bg); color: var(--info); }
+    .callout.warn { background: var(--amber-bg); color: var(--amber); }
+    .callout.ok { background: var(--primary-soft); color: var(--primary-dark); }
+
+    .tx-list { display: flex; flex-direction: column; gap: 10px; }
+    .tx-item {
+      background: var(--surface);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid rgba(13, 27, 22, 0.04);
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      font-family: inherit;
+    }
+    .tx-badge-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: var(--primary-soft);
+      color: var(--primary);
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .tx-badge-icon.out { background: var(--surface-alt); color: var(--obsidian); }
+    .tx-title { font-size: 14px; font-weight: 700; color: var(--obsidian); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tx-meta { font-size: 12px; color: var(--muted); }
+    .tx-val { font-family: var(--mono); font-size: 14px; font-weight: 800; white-space: nowrap; }
+    .tx-val.in { color: var(--primary); }
+    .status-tag {
+      display: inline-block;
+      margin-top: 4px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+    }
+    .status-CONFIRMED, .status-SETTLED_BANK { background: var(--primary-soft); color: var(--primary-dark); }
+    .status-PENDING { background: var(--amber-bg); color: var(--amber); }
+    .status-CANCELLED, .status-REFUNDED { background: var(--error-bg); color: var(--error); }
+
+    .nav-bar {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--outline);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+    .nav-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 8px 4px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    .nav-btn .ico {
+      width: 44px;
+      height: 28px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-size: 16px;
+    }
+    .nav-btn.active { color: var(--primary); }
+    .nav-btn.active .ico { background: var(--primary-soft); }
+
+    /* Modal Sheet */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 18, 15, 0.56);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 100;
+      padding: 12px;
+    }
+    .overlay.open { display: flex; }
+    .sheet {
+      width: 100%;
+      max-width: 440px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      border-radius: 28px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25);
+    }
+
+    .qr-box {
+      background: #fff;
+      border: 1.5px solid var(--outline);
+      border-radius: 22px;
+      padding: 14px;
+      align-self: center;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.06);
+    }
+    .qr-box canvas { display: block; width: 216px; height: 216px; image-rendering: pixelated; }
+
+    .sum-box {
+      background: var(--surface-alt);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sum-line { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; }
+    .sum-line span { color: var(--muted); }
+    .sum-line b { font-family: var(--mono); text-align: right; word-break: break-word; }
+
+    .pin-dots {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      padding: 8px 0;
+    }
+    .pin-dot {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid var(--outline);
+      transition: all 0.12s ease;
+    }
+    .pin-dot.filled {
+      background: var(--primary);
+      border-color: var(--primary);
+      transform: scale(1.1);
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-8px); }
+      40%, 80% { transform: translateX(8px); }
+    }
+    .shake { animation: shake 0.3s ease; }
+
+    .toast {
+      position: fixed;
+      top: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--obsidian);
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 26px rgba(0,0,0,0.22);
+      z-index: 200;
+      display: none;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+    .toast.show { display: block; }
+
+    .mono { font-family: var(--mono); }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .switch-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 6px 0;
+    }
+    .switch-row input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary); }
+    .empty-box { text-align: center; padding: 28px 16px; color: var(--muted); }
+    .close-btn {
+      border: 0; background: var(--surface-alt); color: var(--obsidian);
+      width: 36px; height: 36px; border-radius: 50%; font-size: 18px; cursor: pointer; flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TAB 1: COBRAR -->
+    <section id="screen-terminal" class="screen active">
+      <div class="top-bar">
+        <div class="row grow">
+          <div class="store-icon">P</div>
+          <div class="col grow">
+            <div class="store-name" id="top-store-name">PontoPix</div>
+            <div class="store-sub" id="top-store-sub">Toque para configurar Pix</div>
+          </div>
+        </div>
+        <button class="pill warn" id="pix-status-pill" type="button">
+          <span class="dot"></span><span id="pix-status-text">Configurar</span>
+        </button>
+      </div>
+
+      <div class="card amount-card">
+        <div class="row between">
+          <span class="eyebrow">Valor da cobrança</span>
+          <button id="clear-amount-btn" type="button" style="border:0;background:none;color:var(--error);font-weight:700;font-size:12px;cursor:pointer;display:none;">Limpar</button>
+        </div>
+        <div class="amount-row">
+          <span class="amount-symbol">R$</span>
+          <span class="amount-value empty" id="amount-display">0,00</span>
+        </div>
+        <button class="desc-chip" id="desc-chip" type="button">+ Adicionar descrição</button>
+      </div>
+
+      <div class="methods" id="methods-row">
+        <button class="method-btn active" data-method="PIX" type="button"><span>◆</span><span>Pix</span></button>
+        <button class="method-btn" data-method="CREDIT" type="button"><span>▣</span><span>Crédito</span></button>
+        <button class="method-btn" data-method="DEBIT" type="button"><span>▭</span><span>Débito</span></button>
+        <button class="method-btn" data-method="CASH" type="button"><span>$</span><span>Dinheiro</span></button>
+      </div>
+
+      <div class="installments" id="installments-row" style="display:none;"></div>
+
+      <div class="keypad" id="terminal-keypad">
+        <button class="key-btn" data-key="1" type="button">1</button>
+        <button class="key-btn" data-key="2" type="button">2</button>
+        <button class="key-btn" data-key="3" type="button">3</button>
+        <button class="key-btn" data-key="4" type="button">4</button>
+        <button class="key-btn" data-key="5" type="button">5</button>
+        <button class="key-btn" data-key="6" type="button">6</button>
+        <button class="key-btn" data-key="7" type="button">7</button>
+        <button class="key-btn" data-key="8" type="button">8</button>
+        <button class="key-btn" data-key="9" type="button">9</button>
+        <button class="key-btn alt" data-key="00" type="button">00</button>
+        <button class="key-btn" data-key="0" type="button">0</button>
+        <button class="key-btn alt" data-key="DEL" type="button" aria-label="Apagar">⌫</button>
+      </div>
+
+      <button class="btn btn-primary" id="charge-btn" type="button" disabled>Digite o valor para cobrar</button>
+    </section>
+
+    <!-- TAB 2: BANCO -->
+    <section id="screen-bank" class="screen">
+      <div class="top-bar">
+        <div>
+          <h1>Banco &amp; Repasse</h1>
+          <p class="sub">Envio protegido por PIN de segurança</p>
+        </div>
+        <button class="pill warn" id="bank-pin-badge" type="button">Criar PIN</button>
+      </div>
+
+      <div class="hero-bank">
+        <div class="row between">
+          <span class="eyebrow" style="color:#10d49b;">Saldo disponível</span>
+          <button id="toggle-hide-btn" type="button" style="border:0;background:rgba(255,255,255,0.14);color:#fff;border-radius:10px;padding:6px 10px;cursor:pointer;font-size:12px;font-weight:700;">Ocultar</button>
+        </div>
+        <div class="hero-balance" id="bank-balance-val">R$ 0,00</div>
+        <small style="color:rgba(255,255,255,0.72);font-size:12px;">Calculado a partir das vendas confirmadas neste navegador</small>
+        <div class="hero-metrics">
+          <div class="metric"><small>Hoje</small><b id="metric-today">R$ 0,00</b></div>
+          <div class="metric"><small>Pix pend.</small><b id="metric-pending">R$ 0,00</b></div>
+          <div class="metric"><small>Repassado</small><b id="metric-transferred">R$ 0,00</b></div>
+        </div>
+      </div>
+
+      <div class="card row between" id="bank-dest-card" style="cursor:pointer;">
+        <div class="grow">
+          <h2 id="bank-dest-title">Cadastrar conta de destino</h2>
+          <p class="sub" id="bank-dest-sub">Adicione banco, agência, conta ou chave Pix de repasse</p>
+        </div>
+        <span style="color:var(--primary);font-weight:700;font-size:13px;">Editar</span>
+      </div>
+
+      <div class="card col" style="gap:12px;">
+        <h2>Enviar para o banco</h2>
+        <label class="field">Valor do envio (R$)
+          <input id="transfer-amount" inputmode="decimal" placeholder="0,00" />
+        </label>
+        <div class="grid3">
+          <button class="chip" id="q-25" type="button">25%</button>
+          <button class="chip" id="q-50" type="button">50%</button>
+          <button class="chip" id="q-100" type="button">Tudo</button>
+        </div>
+        <label class="field">Observação (opcional)
+          <input id="transfer-note" maxlength="50" placeholder="Ex.: Fechamento do dia" />
+        </label>
+        <button class="btn btn-primary" id="send-bank-btn" type="button">Autorizar envio com PIN</button>
+        <div class="callout info">O envio exige seu PIN local e gera protocolo (e QR Code Pix se a chave de destino estiver salva) para concluir no app do seu banco.</div>
+      </div>
+
+      <div class="row between">
+        <h2>Histórico de repasses</h2>
+        <span class="sub" id="transfers-count">0 registro(s)</span>
+      </div>
+      <div class="tx-list" id="transfers-list"></div>
+    </section>
+
+    <!-- TAB 3: EXTRATO -->
+    <section id="screen-ledger" class="screen">
+      <div>
+        <h1>Extrato &amp; Vendas</h1>
+        <p class="sub" id="ledger-count">0 lançamento(s)</p>
+      </div>
+
+      <div class="chips" id="ledger-filters">
+        <button class="chip active" data-filter="ALL" type="button">Todos</button>
+        <button class="chip" data-filter="PIX" type="button">Pix</button>
+        <button class="chip" data-filter="CARD" type="button">Cartão</button>
+        <button class="chip" data-filter="CASH" type="button">Dinheiro</button>
+        <button class="chip" data-filter="PENDING" type="button">Aguardando</button>
+        <button class="chip" data-filter="BANK_TRANSFER" type="button">Repasses</button>
+      </div>
+
+      <div class="card grid3" style="text-align:center;">
+        <div><small class="sub">Bruto conf.</small><div class="mono" style="font-size:13px;font-weight:700;" id="sum-gross">R$ 0,00</div></div>
+        <div><small class="sub">Taxas est.</small><div class="mono" style="font-size:13px;font-weight:700;" id="sum-fees">R$ 0,00</div></div>
+        <div><small class="sub" style="color:var(--primary);">Líquido</small><div class="mono" style="font-size:13px;font-weight:800;color:var(--primary);" id="sum-net">R$ 0,00</div></div>
+      </div>
+
+      <div class="tx-list" id="ledger-list"></div>
+    </section>
+
+    <!-- TAB 4: AJUSTES -->
+    <section id="screen-settings" class="screen">
+      <div>
+        <h1>Ajustes</h1>
+        <p class="sub">Chave Pix real, conta bancária, taxas e PIN</p>
+      </div>
+
+      <div class="card col" style="gap:12px;">
+        <h2>Chave Pix de Recebimento</h2>
+        <label class="field">Tipo da chave
+          <select id="set-pix-type">
+            <option value="CPF">CPF</option>
+            <option value="CNPJ">CNPJ</option>
+            <option value="EMAIL">E-mail</option>
+            <option value="PHONE">Celular</option>
+            <option value="EVP">Aleatória (UUID)</option>
+          </select>
+        </label>
+        <label class="field">Chave Pix real
+          <input id="set-pix-key" placeholder="Informe sua chave Pix" />
+          <span class="hint" id="set-pix-hint">Use sua chave real para receber direto no seu banco.</span>
+        </label>
+        <label class="field">Nome do recebedor / loja (máx. 25)
+          <input id="set-merchant-name" maxlength="25" placeholder="EX: CAFE DA PRACA" />
+        </label>
+        <label class="field">Cidade (máx. 15)
+          <input id="set-merchant-city" maxlength="15" placeholder="SAO PAULO" />
+        </label>
+        <button class="btn btn-primary" id="save-pix-btn" type="button">Salvar dados Pix</button>
+      </div>
+
+      <div class="card col" style="gap:12px;">
+        <h2>Segurança &amp; PIN Bancário</h2>
+        <div class="callout ok" id="pin-status-box">Nenhum PIN criado ainda. Protegido com hash PBKDF2-SHA256 e bloqueio após 5 tentativas erradas.</div>
+        <button class="btn btn-outline" id="manage-pin-btn" type="button">Criar PIN de segurança</button>
+        <div class="switch-row">
+          <div class="col">
+            <b style="font-size:13px;">Exigir PIN para estornar vendas</b>
+            <small class="sub">Evita cancelamentos acidentais no caixa.</small>
+          </div>
+          <input type="checkbox" id="set-pin-refund" checked />
+        </div>
+      </div>
+
+      <div class="card col" style="gap:12px;">
+        <h2>Conta Bancária de Repasse</h2>
+        <label class="field">Banco
+          <input id="set-bank-name" maxlength="40" placeholder="Ex.: Nubank, Itaú, BB..." />
+        </label>
+        <div class="grid2">
+          <label class="field">Agência<input id="set-bank-agency" maxlength="10" placeholder="0001" /></label>
+          <label class="field">Conta<input id="set-bank-account" maxlength="20" placeholder="123456-7" /></label>
+        </div>
+        <label class="field">Titular da conta
+          <input id="set-bank-holder" maxlength="40" placeholder="Nome completo ou razão social" />
+        </label>
+        <label class="field">Tipo da chave Pix de repasse (opcional)
+          <select id="set-bank-pix-type">
+            <option value="CPF">CPF</option>
+            <option value="CNPJ">CNPJ</option>
+            <option value="EMAIL">E-mail</option>
+            <option value="PHONE">Celular</option>
+            <option value="EVP">Aleatória (UUID)</option>
+          </select>
+        </label>
+        <label class="field">Chave Pix de repasse (gera QR Code de envio)
+          <input id="set-bank-pix-key" placeholder="Opcional" />
+        </label>
+        <button class="btn btn-primary" id="save-bank-btn" type="button">Salvar conta bancária</button>
+      </div>
+
+      <div class="card col" style="gap:12px;">
+        <h2>Taxas de Cartão (Estimativa)</h2>
+        <div class="grid3">
+          <label class="field">Débito %<input id="set-fee-debit" inputmode="decimal" /></label>
+          <label class="field">Créd. 1x %<input id="set-fee-credit" inputmode="decimal" /></label>
+          <label class="field">+Parcela %<input id="set-fee-step" inputmode="decimal" /></label>
+        </div>
+        <button class="btn btn-outline" id="save-fees-btn" type="button">Atualizar taxas</button>
+      </div>
+
+      <div class="callout info">
+        O QR Code Pix gerado segue o padrão oficial EMVCo / CRC16 do Banco Central e pode ser lido por qualquer app de banco. Os dados e o PIN ficam salvos somente no seu navegador (localStorage). Para baixa automática via webhook, TED/Pix automático ou captura de cartão chip/NFC, é necessário conectar uma credenciadora (PSP).
+      </div>
+    </section>
+
+    <nav class="nav-bar" aria-label="Navegação principal">
+      <button class="nav-btn active" data-tab="terminal" type="button"><span class="ico">▣</span><span>Cobrar</span></button>
+      <button class="nav-btn" data-tab="bank" type="button"><span class="ico">🏛</span><span>Banco</span></button>
+      <button class="nav-btn" data-tab="ledger" type="button"><span class="ico">≡</span><span>Extrato</span></button>
+      <button class="nav-btn" data-tab="settings" type="button"><span class="ico">⚙</span><span>Ajustes</span></button>
+    </nav>
+  </div>
+
+  <!-- MODAL OVERLAY -->
+  <div class="overlay" id="modal-overlay" role="dialog" aria-modal="true">
+    <div class="sheet" id="modal-content"></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
