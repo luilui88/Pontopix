@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PontoPix — Maquininha & Pix</title>
+<style>
+:root{--p:#00875a;--ps:#e3f5ee;--pd:#065a3d;--o:#0d1b16;--m:#50645c;--bg:#f3f7f5;--w:#fff;--a:#ebf1ee;--ln:#d5dfda;--er:#dc2626;--eb:#fee2e2;--am:#b45309;--ab:#fef3c7;--mo:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--o);display:flex;justify-content:center;min-height:100dvh}
+.app{width:100%;max-width:440px;min-height:100dvh;display:flex;flex-direction:column;position:relative;background:var(--bg);padding-bottom:74px}
+.tab{display:none;padding:16px;flex-direction:column;gap:12px}.tab.on{display:flex}
+.card{background:var(--w);border-radius:20px;padding:16px;box-shadow:0 6px 22px rgba(13,27,22,.07)}
+.hero{background:linear-gradient(135deg,#071913,#0d3326);color:#fff;border-radius:22px;padding:18px}
+.row{display:flex;align-items:center;gap:8px}.bet{justify-content:space-between}.g{flex:1;min-width:0}
+.amt{font:800 38px var(--mo);text-align:center;margin:8px 0;color:var(--o)}.amt.z{opacity:.38}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mb,.kb,.ch{border:1.5px solid var(--ln);background:var(--w);border-radius:14px;padding:10px 4px;font-weight:700;cursor:pointer;font-family:inherit;font-size:12px;color:var(--o)}
+.mb.on,.ch.on{background:var(--p);border-color:var(--p);color:#fff}
+.kb{height:54px;font:700 22px var(--mo);border:0;box-shadow:0 2px 5px rgba(0,0,0,.05)}.kb.alt{background:var(--a);font-size:17px}
+.btn{width:100%;min-height:50px;border:0;border-radius:14px;font-weight:700;font-size:15px;cursor:pointer;font-family:inherit;padding:10px 14px}
+.bp{background:var(--p);color:#fff}.bp:disabled{opacity:.4}.bo{background:transparent;border:1.5px solid var(--ln);color:var(--o)}.bg{background:transparent;color:var(--er)}
+label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:700;color:var(--m)}
+input,select{width:100%;padding:11px 12px;border:1.5px solid var(--ln);border-radius:12px;font-size:14px;font-family:inherit;background:#fff;color:var(--o)}
+.pill{padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700;border:0;cursor:pointer}
+.ok{background:var(--ps);color:var(--pd)}.wa{background:var(--ab);color:var(--am)}.er{background:var(--eb);color:var(--er)}
+.info{background:#dbeafe;color:#1d4ed8;padding:10px 12px;border-radius:12px;font-size:12px;line-height:1.4}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:#fff;border-top:1px solid var(--ln);display:grid;grid-template-columns:repeat(4,1fr);padding:6px;z-index:10}
+.nb{border:0;background:none;padding:8px 4px;border-radius:12px;font-size:11px;font-weight:700;color:var(--m);cursor:pointer}.nb.on{color:var(--p);background:var(--ps)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;padding:10px;z-index:50}.ov.on{display:flex}
+.sh{background:#fff;border-radius:24px;padding:18px;width:100%;max-width:420px;max-height:92dvh;overflow:auto;display:flex;flex-direction:column;gap:10px}
+.qr{align-self:center;padding:10px;border:1.5px solid var(--ln);border-radius:18px;background:#fff}.qr canvas{display:block;width:210px;height:210px;image-rendering:pixelated}
+.tx{width:100%;border:0;background:#fff;border-radius:16px;padding:12px;display:flex;align-items:center;gap:10px;text-align:left;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.04)}
+.dots{display:flex;justify-content:center;gap:10px;padding:6px}.dot{width:15px;height:15px;border-radius:50%;border:2px solid var(--ln)}.dot.f{background:var(--p);border-color:var(--p)}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:var(--o);color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;display:none;z-index:99}.toast.on{display:block}
+h2{margin:0;font-size:17px}small{color:var(--m)}.mo{font-family:var(--mo)}
+</style>
+</head>
+<body>
+<div class="app">
+<section id="t-pos" class="tab on">
+  <div class="row bet"><div><b id="hdr-name">PontoPix</b><br><small id="hdr-sub">Configure sua chave Pix</small></div><button class="pill wa" id="hdr-pill">Configurar</button></div>
+  <div class="card">
+    <div class="row bet"><small><b>VALOR DA COBRANÇA</b></small><button class="pill er" id="clr" style="display:none">Limpar</button></div>
+    <div class="amt z" id="amt">R$ 0,00</div>
+    <button class="ch" id="desc-btn" style="width:100%">+ Descrição</button>
+  </div>
+  <div class="grid4" id="methods">
+    <button class="mb on" data-m="PIX">Pix</button><button class="mb" data-m="CREDIT">Crédito</button><button class="mb" data-m="DEBIT">Débito</button><button class="mb" data-m="CASH">Dinheiro</button>
+  </div>
+  <div id="inst" class="row" style="display:none;overflow-x:auto"></div>
+  <div class="grid3" id="kp">
+    <button class="kb">1</button><button class="kb">2</button><button class="kb">3</button>
+    <button class="kb">4</button><button class="kb">5</button><button class="kb">6</button>
+    <button class="kb">7</button><button class="kb">8</button><button class="kb">9</button>
+    <button class="kb alt">00</button><button class="kb">0</button><button class="kb alt" data-k="DEL">⌫</button>
+  </div>
+  <button class="btn bp" id="go" disabled>Digite o valor</button>
+</section>
+
+<section id="t-bank" class="tab">
+  <div class="row bet"><h2>Banco &amp; Repasse</h2><button class="pill wa" id="pin-pill">Criar PIN</button></div>
+  <div class="hero">
+    <small style="color:#10d49b;font-weight:700">SALDO DISPONÍVEL</small>
+    <div class="mo" style="font-size:30px;font-weight:800;margin:6px 0" id="bal">R$ 0,00</div>
+    <div class="grid3"><small>Hoje<br><b id="m-day" style="color:#fff">R$ 0,00</b></small><small>Pix pend.<br><b id="m-pend" style="color:#fff">R$ 0,00</b></small><small>Repassado<br><b id="m-out" style="color:#fff">R$ 0,00</b></small></div>
+  </div>
+  <div class="card" style="display:flex;flex-direction:column;gap:10px">
+    <b id="b-dest">Cadastre sua conta em Ajustes</b>
+    <label>Valor para enviar (R$)<input id="tr-val" inputmode="decimal" placeholder="0,00"></label>
+    <div class="grid3"><button class="ch" data-p="25">25%</button><button class="ch" data-p="50">50%</button><button class="ch" data-p="100">Tudo</button></div>
+    <label>Observação<input id="tr-note" placeholder="Ex.: Fechamento"></label>
+    <button class="btn bp" id="tr-go">Autorizar envio com PIN</button>
+    <div class="info">O envio exige PIN local e gera protocolo (e QR Code Pix se houver chave de repasse) para concluir no app do seu banco.</div>
+  </div>
+  <div id="tr-list" style="display:flex;flex-direction:column;gap:8px"></div>
+</section>
+
+<section id="t-ext" class="tab">
+  <h2>Extrato</h2>
+  <div class="row" style="overflow-x:auto" id="fil">
+    <button class="ch on" data-f="ALL">Todos</button><button class="ch" data-f="PIX">Pix</button><button class="ch" data-f="CARD">Cartão</button><button class="ch" data-f="CASH">Dinheiro</button><button class="ch" data-f="PENDING">Pend.</button>
+  </div>
+  <div class="card grid3" style="text-align:center"><small>Bruto<br><b id="s-g">R$ 0,00</b></small><small>Taxas<br><b id="s-f">R$ 0,00</b></small><small>Líquido<br><b id="s-n" style="color:var(--p)">R$ 0,00</b></small></div>
+  <div id="ext-list" style="display:flex;flex-direction:column;gap:8px"></div>
+</section>
+
+<section id="t-set" class="tab">
+  <h2>Ajustes</h2>
+  <div class="card" style="display:flex;flex-direction:column;gap:8px">
+    <b>Chave Pix de Recebimento</b>
+    <label>Tipo<select id="s-pt"><option value="CPF">CPF</option><option value="CNPJ">CNPJ</option><option value="EMAIL">E-mail</option><option value="PHONE">Celular</option><option value="EVP">Aleatória</option></select></label>
+    <label>Chave Pix<input id="s-pk" placeholder="Sua chave Pix real"></label>
+    <label>Nome (máx. 25)<input id="s-mn" maxlength="25" placeholder="SUA LOJA"></label>
+    <label>Cidade (máx. 15)<input id="s-mc" maxlength="15" placeholder="SAO PAULO"></label>
+    <button class="btn bp" id="s-save-pix">Salvar Pix</button>
+  </div>
+  <div class="card" style="display:flex;flex-direction:column;gap:8px">
+    <b>Segurança (PIN Bancário)</b>
+    <small id="s-pin-info">Nenhum PIN configurado. Protegido com hash PBKDF2-SHA256 e bloqueio após 5 erros.</small>
+    <button class="btn bo" id="s-pin-btn">Criar PIN</button>
+  </div>
+  <div class="card" style="display:flex;flex-direction:column;gap:8px">
+    <b>Conta de Repasse</b>
+    <label>Banco<input id="s-bn" placeholder="Nubank, Itaú, BB..."></label>
+    <div class="grid2"><label>Agência<input id="s-ba"></label><label>Conta<input id="s-bc"></label></div>
+    <label>Titular<input id="s-bh"></label>
+    <label>Tipo Pix destino<select id="s-bpt"><option value="CPF">CPF</option><option value="CNPJ">CNPJ</option><option value="EMAIL">E-mail</option><option value="PHONE">Celular</option><option value="EVP">Aleatória</option></select></label>
+    <label>Chave Pix destino (opcional)<input id="s-bpk"></label>
+    <button class="btn bp" id="s-save-bank">Salvar conta</button>
+  </div>
+  <div class="card" style="display:flex;flex-direction:column;gap:8px">
+    <b>Taxas de Cartão (%)</b>
+    <div class="grid3"><label>Débito<input id="s-fd"></label><label>Créd.1x<input id="s-fc"></label><label>+Parc.<input id="s-fs"></label></div>
+    <button class="btn bo" id="s-save-fee">Salvar taxas</button>
+  </div>
+</section>
+
+<nav class="nav">
+  <button class="nb on" data-t="pos">Cobrar</button><button class="nb" data-t="bank">Banco</button><button class="nb" data-t="ext">Extrato</button><button class="nb" data-t="set">Ajustes</button>
+</nav>
+</div>
+<div class="ov" id="ov"><div class="sh" id="sh"></div></div>
+<div class="toast" id="toast"></div>
+<script>
+(()=>{
+"use strict";
+const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
+const el=(t,a={},c=[])=>{const n=document.createElement(t);for(const[k,v]of Object.entries(a)){if(k==="text")n.textContent=v;else if(k.startsWith("on"))n.addEventListener(k.slice(2),v);else if(v!=null)n.setAttribute(k,v);}c.forEach(x=>x!=null&&n.append(typeof x==="string"?document.createTextNode(x):x));return n;};
+const SK="ppx_s",TK="ppx_t",PK="ppx_p";
+const DEF={mn:"",mc:"SAO PAULO",pt:"CPF",pk:"",bn:"",ba:"",bc:"",bh:"",bpt:"CPF",bpk:"",fd:139,fc:319,fs:149};
+const ld=(k,f,o)=>{try{const r=JSON.parse(localStorage.getItem(k)||"");return o?{...f,...r}:r}catch{return o?{...f}:[]}};
+const S={cfg:ld(SK,DEF,1),tx:ld(TK,[],0),d:"",desc:"",m:"PIX",inst:1,f:"ALL"};
+const svS=()=>localStorage.setItem(SK,JSON.stringify(S.cfg)),svT=()=>localStorage.setItem(TK,JSON.stringify(S.tx));
+const brl=c=>(c/100).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const pct=b=>(b/100).toFixed(2).replace(".",",")+"%";
+const dt=ms=>new Date(ms).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+const pBrl=s=>{const n=Number(String(s).replace(/\./g,"").replace(",","."));return Number.isFinite(n)&&n>0?Math.round(n*100):0};
+const pPct=s=>{const n=Number(String(s).replace(",","."));return Number.isFinite(n)&&n>=0&&n<=50?Math.round(n*100):null};
+const cFee=i=>Math.min(4999,S.cfg.fc+Math.max(0,i-1)*S.cfg.fs);
+const feeOf=(c,b)=>b>0?Math.round(c*b/10000):0;
+const tLbl=t=>({PIX:"Pix",CREDIT:"Crédito",DEBIT:"Débito",CASH:"Dinheiro",BANK_TRANSFER:"Repasse"}[t]||t);
+const sLbl=s=>({PENDING:"Aguardando",CONFIRMED:"Confirmado",SETTLED_BANK:"Concluído",CANCELLED:"Cancelado",REFUNDED:"Estornado"}[s]||s);
+let tt;const toast=m=>{const e=$("#toast");e.textContent=m;e.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("on"),2400)};
+const openM=ns=>{$("#sh").textContent="";ns.forEach(n=>n&&$("#sh").append(n));$("#ov").classList.add("on")};
+const closeM=()=>{$("#ov").classList.remove("on");$("#sh").textContent=""};
+$("#ov").addEventListener("click",e=>{if(e.target.id==="ov")closeM()});
+const copy=(l,t)=>{(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast(l)).catch(()=>{const a=el("textarea");a.value=t;document.body.append(a);a.select();document.execCommand("copy");a.remove();toast(l)})};
+
+const cpfOk=d=>{if(d.length!==11||/^(\d)\1+$/.test(d))return false;const n=[...d].map(Number);const c=k=>{let s=0;for(let i=0;i<k;i++)s+=n[i]*(k+1-i);const r=(s*10)%11;return r===10?0:r};return c(9)===n[9]&&c(10)===n[10]};
+const cnpjOk=d=>{if(d.length!==14||/^(\d)\1+$/.test(d))return false;const n=[...d].map(Number);const c=w=>{const r=w.reduce((a,x,i)=>a+n[i]*x,0)%11;return r<2?0:11-r};return c([5,4,3,2,9,8,7,6,5,4,3,2])===n[12]&&c([6,5,4,3,2,9,8,7,6,5,4,3,2])===n[13]};
+const valKey=(t,r)=>{r=String(r||"").trim();if(!r)return{ok:0,e:"Informe a chave Pix"};if(t==="CPF"){const d=r.replace(/\D/g,"");return cpfOk(d)?{ok:1,v:d}:{ok:0,e:"CPF inválido"}}if(t==="CNPJ"){const d=r.replace(/\D/g,"");return cnpjOk(d)?{ok:1,v:d}:{ok:0,e:"CNPJ inválido"}}if(t==="EMAIL"){const e=r.toLowerCase();return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(e)?{ok:1,v:e}:{ok:0,e:"E-mail inválido"}}if(t==="PHONE"){let d=r.replace(/\D/g,"");if(d.startsWith("55")&&d.length>=12)d=d.slice(2);return d.length>=10&&d.length<=11?{ok:1,v:"+55"+d}:{ok:0,e:"Use DDD+número"}}const u=r.toLowerCase();return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(u)?{ok:1,v:u}:{ok:0,e:"UUID inválido"}};
+const asc=(s,m)=>String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toUpperCase().replace(/[^A-Z0-9 .\-/]/g," ").replace(/\s+/g," ").trim().slice(0,m);
+const tlv=(i,v)=>i+String(new TextEncoder().encode(v).length).padStart(2,"0")+v;
+const crc16=s=>{let c=0xffff;for(const b of new TextEncoder().encode(s)){c^=b<<8;for(let i=0;i<8;i++)c=c&0x8000?(c<<1^0x1021)&0xffff:(c<<1)&0xffff}return c.toString(16).toUpperCase().padStart(4,"0")};
+const txId=(p="PXP")=>p+Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>b.toString(16).padStart(2,"0")).join("").toUpperCase();
+const pixCode=(t,k,mn,mc,cents,id)=>{const v=valKey(t,k);if(!v.ok)return{ok:0,e:v.e};const b=tlv("00","01")+tlv("01","11")+tlv("26",tlv("00","br.gov.bcb.pix")+tlv("01",v.v))+tlv("52","0000")+tlv("53","986")+(cents>0?tlv("54",(cents/100).toFixed(2)):"")+tlv("58","BR")+tlv("59",asc(mn,25)||"RECEBEDOR")+tlv("60",asc(mc,15)||"BRASIL")+tlv("62",tlv("05",id.replace(/[^A-Z0-9]/gi,"").slice(0,25)||"***"))+"6304";return{ok:1,c:b+crc16(b)}};
+
+const QR=(()=>{
+const E=new Uint8Array(512),L=new Uint8Array(256);let x=1;for(let i=0;i<255;i++){E[i]=x;L[x]=i;x<<=1;if(x&256)x^=285}for(let i=255;i<512;i++)E[i]=E[i-255];
+const mul=(a,b)=>a&&b?E[L[a]+L[b]]:0;
+const rs=(d,n)=>{let g=[1];for(let i=0;i<n;i++){const nx=Array(g.length+1).fill(0);g.forEach((v,j)=>{nx[j]^=v;nx[j+1]^=mul(v,E[i])});g=nx}const r=new Uint8Array(n);d.forEach(b=>{const f=b^r[0];r.copyWithin(0,1);r[n-1]=0;for(let i=0;i<n;i++)r[i]^=mul(g[i+1],f)});return r};
+const V=[0,[10,1,16,0,0,[]],[16,1,28,0,0,[6,18]],[26,1,44,0,0,[6,22]],[18,2,32,0,0,[6,26]],[24,2,43,0,0,[6,30]],[16,4,27,0,0,[6,34]],[18,4,31,0,0,[6,22,38]],[22,2,38,2,39,[6,24,42]],[22,3,36,2,37,[6,26,46]],[26,4,43,1,44,[6,28,50]],[30,1,50,4,51,[6,30,54]],[22,6,36,2,37,[6,32,58]]];
+const bchF=v=>{let d=v<<10;for(let i=14;i>=10;i--)if(d>>i&1)d^=0x537<<i-10;return(v<<10|d)^0x5412};
+const bchV=v=>{let d=v<<12;for(let i=17;i>=12;i--)if(d>>i&1)d^=0x1f25<<i-12;return v<<12|d};
+function enc(txt){
+const bs=new TextEncoder().encode(txt);let v=0;for(let i=1;i<=12;i++){const t=V[i][1]*V[i][2]+V[i][3]*V[i][4];if(bs.length<=Math.floor((t*8-4-(i<=9?8:16))/8)){v=i;break}}if(!v)return null;
+const[el,g1,d1,g2,d2,al]=V[v],tot=g1*d1+g2*d2,bi=[];const pu=(val,l)=>{for(let i=l-1;i>=0;i--)bi.push(val>>i&1)};
+pu(4,4);pu(bs.length,v<=9?8:16);bs.forEach(b=>pu(b,8));pu(0,Math.min(4,tot*8-bi.length));while(bi.length%8)bi.push(0);
+const cw=[];for(let i=0;i<bi.length;i+=8){let b=0;for(let j=0;j<8;j++)b=b<<1|bi[i+j];cw.push(b)}for(let i=0;cw.length<tot;i++)cw.push(i%2?17:236);
+const db=[],eb=[];let o=0;for(let i=0;i<g1;i++){const k=cw.slice(o,o+=d1);db.push(k);eb.push(rs(k,el))}for(let i=0;i<g2;i++){const k=cw.slice(o,o+=d2);db.push(k);eb.push(rs(k,el))}
+const it=[];for(let i=0;i<Math.max(d1,d2);i++)db.forEach(b=>i<b.length&&it.push(b[i]));for(let i=0;i<el;i++)eb.forEach(b=>it.push(b[i]));
+const sz=v*4+17,m=Array.from({length:sz},()=>new Uint8Array(sz)),f=Array.from({length:sz},()=>new Uint8Array(sz));
+const sf=(r,c,val)=>{if(r>=0&&r<sz&&c>=0&&c<sz){m[r][c]=val?1:0;f[r][c]=1}};
+const df=(r0,c0)=>{for(let r=-1;r<=7;r++)for(let c=-1;c<=7;c++){const z=r>=0&&r<=6&&c>=0&&c<=6;sf(r0+r,c0+c,z&&(r===0||r===6||c===0||c===6||(r>=2&&r<=4&&c>=2&&c<=4)))}};
+df(0,0);df(0,sz-7);df(sz-7,0);for(let i=8;i<sz-8;i++){sf(6,i,!(i%2));sf(i,6,!(i%2))}
+al.forEach(r=>al.forEach(c=>{if((r===al[0]&&c===al[0])||(r===al[0]&&c===al[al.length-1])||(r===al[al.length-1]&&c===al[0]))return;for(let dr=-2;dr<=2;dr++)for(let dc=-2;dc<=2;dc++)sf(r+dr,c+dc,Math.max(Math.abs(dr),Math.abs(dc))!==1)}));
+for(let i=0;i<=8;i++)if(i!==6){sf(8,i,0);sf(i,8,0)}for(let i=0;i<8;i++)sf(8,sz-1-i,0);for(let i=0;i<7;i++)sf(sz-1-i,8,0);sf(sz-8,8,1);
+if(v>=7){const vi=bchV(v);for(let i=0;i<18;i++){const b=vi>>i&1,a=sz-11+i%3,q=i/3|0;sf(a,q,b);sf(q,a,b)}}
+const ab=[];it.forEach(c=>{for(let i=7;i>=0;i--)ab.push(c>>i&1)});let idx=0;
+for(let R=sz-1;R>=1;R-=2){if(R===6)R=5;for(let y=0;y<sz;y++)for(let j=0;j<2;j++){const c=R-j,r=((R+1)&2)?y:sz-1-y;if(!f[r][c]&&idx<ab.length)m[r][c]=ab[idx++]}}
+const ms=[(r,c)=>!((r+c)%2),r=>!(r%2),(_,c)=>!(c%3),(r,c)=>!((r+c)%3),(r,c)=>!(((r/2|0)+(c/3|0))%2),(r,c)=>!((r*c)%2+(r*c)%3),(r,c)=>!(((r*c)%2+(r*c)%3)%2),(r,c)=>!(((r+c)%2+(r*c)%3)%2)];
+let bm=0,bs2=1e9,out=null;
+ms.forEach((fn,id)=>{const cp=m.map(r=>r.slice());for(let r=0;r<sz;r++)for(let c=0;c<sz;c++)if(!f[r][c]&&fn(r,c))cp[r][c]^=1;
+const fm=bchF(id);for(let i=0;i<=5;i++)cp[8][i]=fm>>i&1;cp[8][7]=fm>>6&1;cp[8][8]=fm>>7&1;cp[7][8]=fm>>8&1;for(let i=9;i<15;i++)cp[14-i][8]=fm>>i&1;for(let i=0;i<8;i++)cp[8][sz-1-i]=fm>>i&1;for(let i=8;i<15;i++)cp[sz-15+i][8]=fm>>i&1;cp[sz-8][8]=1;
+let p=0;for(let r=0;r<sz;r++){let a=1,b=1;for(let c=1;c<sz;c++){a=cp[r][c]===cp[r][c-1]?a+1:(a>=5?p+=a-2:0,1);b=cp[c][r]===cp[c-1][r]?b+1:(b>=5?p+=b-2:0,1)}if(a>=5)p+=a-2;if(b>=5)p+=b-2}
+if(p<bs2){bs2=p;bm=id;out=cp}});
+return{sz,m:out}}
+const cv=(txt,px=210)=>{const q=enc(txt),c=el("canvas");c.width=c.height=px;const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,px,px);if(!q)return c;const t=q.sz+4,s=px/t;x.fillStyle="#0a1f18";for(let r=0;r<q.sz;r++)for(let cl=0;cl<q.sz;cl++)if(q.m[r][cl])x.fillRect(Math.floor((cl+2)*s),Math.floor((r+2)*s),Math.ceil(s),Math.ceil(s));return c};
+return{enc,cv};
+})();
+
+const gPin=()=>ld(PK,null,0);
+const hasPin=()=>{const p=gPin();return!!(p&&p.h&&p.s)};
+const drv=async(pin,s)=>{const sb=new Uint8Array(s.match(/.{2}/g).map(h=>parseInt(h,16))),e=new TextEncoder().encode(pin);if(crypto.subtle){const k=await crypto.subtle.importKey("raw",e,"PBKDF2",false,["deriveBits"]);return Array.from(new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt:sb,iterations:12e4,hash:"SHA-256"},k,256)),b=>b.toString(16).padStart(2,"0")).join("")}let h=0x811c9dc5;const mx=new TextEncoder().encode(s+":"+pin);for(let i=0;i<5000;i++)for(const b of mx){h^=b;h=Math.imul(h,0x01000193)>>>0}return"fb"+h.toString(16)};
+const setPin=async p=>{const s=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,"0")).join("");localStorage.setItem(PK,JSON.stringify({h:await drv(p,s),s,f:0,l:0}))};
+const chkPin=async p=>{const r=gPin();if(!r||!r.h)return{st:"N"};if(r.l>Date.now())return{st:"L",s:Math.ceil((r.l-Date.now())/1000)};const c=await drv(p,r.s);let d=c.length^r.h.length;for(let i=0;i<Math.min(c.length,r.h.length);i++)d|=c.charCodeAt(i)^r.h.charCodeAt(i);if(!d){r.f=0;r.l=0;localStorage.setItem(PK,JS
