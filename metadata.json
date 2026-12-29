@@ -1,0 +1,6 @@
+{
+  "name": "PontoPix",
+  "description": "Máquina de cartão e Pix com QR Code real no padrão do Banco Central e PIN de segurança para envio ao banco.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
