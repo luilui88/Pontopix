@@ -1,0 +1,933 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#072D20">
+<title>PontoPix — Maquininha Pix</title>
+<style>
+:root{
+  --bg:#06140F;--card:#0E231C;--card2:#143026;--line:#1E4235;
+  --em:#10B981;--em2:#059669;--gold:#F59E0B;--red:#EF4444;
+  --tx:#ECFDF5;--mu:#94B8A8;--dark:#041A12;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{display:flex;justify-content:center}
+.app{width:100%;max-width:440px;min-height:100dvh;display:flex;flex-direction:column;position:relative;padding-bottom:78px}
+button,input,select{font-family:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;border:0;background:none;user-select:none}
+button:focus-visible{outline:2px solid var(--em);outline-offset:2px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 8px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px}
+.logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,var(--em),#047857);display:grid;place-items:center;color:var(--dark);font-weight:900;font-size:18px}
+.pill{padding:8px 12px;border-radius:999px;font-size:12px;font-weight:700;background:var(--card2);border:1px solid var(--line);color:var(--gold);min-height:36px}
+.pill.ok{color:var(--em);border-color:rgba(16,185,129,.45)}
+main{flex:1;padding:6px 14px 16px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+.hero{background:linear-gradient(145deg,#0C3B2B,#072219);border:1px solid rgba(16,185,129,.35);border-radius:20px;padding:16px;margin-bottom:12px}
+.lbl{font-size:12px;color:var(--mu);font-weight:600}
+.amt-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px}
+.amt{font-size:40px;font-weight:800;letter-spacing:-1px;font-variant-numeric:tabular-nums;word-break:break-word}
+.amt small{font-size:18px;color:var(--em);margin-right:4px}
+.icon-btn{min-width:48px;min-height:48px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-size:18px;color:var(--mu)}
+.chip-row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.chip{min-height:40px;padding:8px 14px;border-radius:999px;background:var(--card2);border:1px solid var(--line);font-size:13px;font-weight:600;color:var(--tx)}
+.chip.on{background:var(--em);color:var(--dark);border-color:var(--em)}
+.methods{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.mb{min-height:54px;border-radius:14px;background:var(--card);border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--mu)}
+.mb.on{background:rgba(16,185,129,.18);border-color:var(--em);color:var(--tx)}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.kb{min-height:58px;border-radius:15px;background:var(--card);border:1px solid var(--line);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.kb:active{background:var(--card2);transform:scale(.97)}
+.btn{width:100%;min-height:52px;border-radius:15px;padding:12px 16px;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-p{background:var(--em);color:var(--dark)}
+.btn-p:disabled{opacity:.42;cursor:not-allowed}
+.btn-s{background:var(--card2);border:1px solid var(--line);color:var(--tx)}
+.btn-d{background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.45);color:#FCA5A5}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bal{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;margin:6px 0}
+.tx-item{display:flex;align-items:center;justify-content:space-between;width:100%;text-align:left;padding:12px;border-radius:14px;background:var(--card2);border:1px solid var(--line);margin-top:8px;min-height:58px;gap:10px}
+.tx-meta{display:flex;flex-direction:column;gap:2px}
+.tx-title{font-size:14px;font-weight:700}
+.tx-sub{font-size:12px;color:var(--mu)}
+.tx-val{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+.st{font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;display:inline-block;margin-top:3px}
+.st-ok{background:rgba(16,185,129,.18);color:var(--em)}
+.st-pe{background:rgba(245,158,11,.18);color:var(--gold)}
+.st-er{background:rgba(239,68,68,.18);color:#FCA5A5}
+label.f{display:block;font-size:12px;color:var(--mu);font-weight:600;margin:10px 0 4px}
+input,select{width:100%;min-height:48px;border-radius:12px;background:var(--bg);border:1px solid var(--line);padding:10px 12px;font-size:15px}
+.note{font-size:12px;color:var(--mu);line-height:1.45;background:var(--card2);border-radius:12px;padding:10px 12px;margin-top:10px;border:1px solid var(--line)}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;display:grid;grid-template-columns:repeat(4,1fr);background:#071912;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:20}
+.nb{min-height:54px;border-radius:12px;color:var(--mu);font-size:11px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.nb.on{color:var(--em);background:rgba(16,185,129,.12)}
+.nb span.ic{font-size:18px;line-height:1}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.74);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:12px}
+.ov.open{display:flex}
+.modal{width:100%;max-width:440px;max-height:90dvh;overflow-y:auto;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px}
+.modal h2{font-size:18px;font-weight:800}
+.close{min-width:48px;min-height:48px;border-radius:12px;background:var(--card2);font-size:22px;color:var(--tx)}
+.qr-wrap{background:#fff;border-radius:16px;padding:12px;display:flex;justify-content:center;margin:12px auto;width:fit-content}
+.qr-wrap canvas{width:220px;height:220px;display:block;image-rendering:pixelated}
+.code-box{font-family:ui-monospace,Menlo,monospace;font-size:11px;word-break:break-all;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;color:var(--mu);max-height:84px;overflow-y:auto;margin-bottom:10px}
+.pin-dots{display:flex;justify-content:center;gap:12px;margin:14px 0}
+.dot{width:16px;height:16px;border-radius:50%;border:2px solid var(--line)}
+.dot.on{background:var(--em);border-color:var(--em)}
+.toast{position:fixed;left:50%;bottom:88px;transform:translateX(-50%);background:#0F2E23;border:1px solid var(--em);color:var(--tx);padding:10px 16px;border-radius:999px;font-size:13px;font-weight:700;z-index:80;display:none;pointer-events:none;max-width:92%;text-align:center}
+.toast.show{display:block}
+.nos{background:#7F1D1D;color:#FEE2E2;padding:14px;text-align:center;font-size:14px}
+.mt8{margin-top:8px}.mt12{margin-top:12px}
+</style>
+</head>
+<body>
+<div class="app">
+  <noscript><div class="nos">Este app precisa de JavaScript. Salve como <b>pontopix.html</b> e abra no Chrome, Safari ou Edge.</div></noscript>
+  <header class="top">
+    <div class="brand"><div class="logo">P</div><span>PontoPix</span></div>
+    <button type="button" id="pix-pill" class="pill" data-action="tab" data-tab="set">Configurar Pix</button>
+  </header>
+
+  <main>
+    <section id="v-pos" class="view on">
+      <div class="hero">
+        <div class="row"><span class="lbl">Valor da cobrança</span><span class="lbl" id="fee-preview">Sem taxa no Pix</span></div>
+        <div class="amt-row">
+          <div class="amt"><small>R$</small><span id="amt-val">0,00</span></div>
+          <button type="button" id="btn-clear" class="icon-btn" data-action="clear" aria-label="Limpar valor">✕</button>
+        </div>
+        <div class="chip-row">
+          <button type="button" id="desc-btn" class="chip" data-action="desc">+ Descrição</button>
+          <select id="inst-sel" aria-label="Parcelas" style="display:none;width:auto;min-height:40px;padding:6px 10px;border-radius:999px;font-size:13px"></select>
+        </div>
+      </div>
+
+      <div id="methods" class="methods">
+        <button type="button" class="mb on" data-action="method" data-m="PIX">Pix</button>
+        <button type="button" class="mb" data-action="method" data-m="CREDIT">Crédito</button>
+        <button type="button" class="mb" data-action="method" data-m="DEBIT">Débito</button>
+        <button type="button" class="mb" data-action="method" data-m="CASH">Dinheiro</button>
+      </div>
+
+      <div id="kp" class="kp">
+        <button type="button" class="kb" data-action="key" data-k="1">1</button>
+        <button type="button" class="kb" data-action="key" data-k="2">2</button>
+        <button type="button" class="kb" data-action="key" data-k="3">3</button>
+        <button type="button" class="kb" data-action="key" data-k="4">4</button>
+        <button type="button" class="kb" data-action="key" data-k="5">5</button>
+        <button type="button" class="kb" data-action="key" data-k="6">6</button>
+        <button type="button" class="kb" data-action="key" data-k="7">7</button>
+        <button type="button" class="kb" data-action="key" data-k="8">8</button>
+        <button type="button" class="kb" data-action="key" data-k="9">9</button>
+        <button type="button" class="kb" data-action="key" data-k="00">00</button>
+        <button type="button" class="kb" data-action="key" data-k="0">0</button>
+        <button type="button" class="kb" data-action="key" data-k="DEL" aria-label="Apagar">⌫</button>
+      </div>
+
+      <button type="button" id="btn-go" class="btn btn-p" data-action="charge" disabled>Cobrar R$ 0,00</button>
+    </section>
+
+    <section id="v-bank" class="view">
+      <div class="hero">
+        <div class="row">
+          <span class="lbl">Saldo disponível (manual)</span>
+          <button type="button" class="chip" id="btn-hide" data-action="hide">Ocultar</button>
+        </div>
+        <div class="bal" id="bal-val">R$ 0,00</div>
+        <div class="lbl" id="bank-summary">Banco não configurado</div>
+      </div>
+
+      <div class="card">
+        <div class="row">
+          <div><div class="lbl">Segurança</div><div id="pin-status" style="font-weight:700;margin-top:2px">PIN não criado</div></div>
+          <button type="button" class="chip" data-action="pin">Gerenciar PIN</button>
+        </div>
+        <div class="grid2 mt12">
+          <button type="button" class="btn btn-s" data-action="send" data-pct="50">Enviar 50%</button>
+          <button type="button" class="btn btn-p" id="btn-send-all" data-action="send" data-pct="100">Enviar tudo</button>
+        </div>
+        <div class="note">O envio registrado aqui é <b>manual</b> e exige seu PIN. Para TED/Pix automático direto no banco, é necessário integrar uma credenciadora (PSP).</div>
+      </div>
+
+      <div class="card">
+        <div class="lbl">Transferências enviadas</div>
+        <div id="tr-list"></div>
+      </div>
+    </section>
+
+    <section id="v-ext" class="view">
+      <div class="chip-row" style="margin-bottom:10px">
+        <button type="button" class="chip on" data-action="filter" data-f="ALL">Todas</button>
+        <button type="button" class="chip" data-action="filter" data-f="PIX">Pix</button>
+        <button type="button" class="chip" data-action="filter" data-f="CARD">Cartão</button>
+        <button type="button" class="chip" data-action="filter" data-f="BANK">Banco</button>
+      </div>
+      <div id="ext-list"></div>
+    </section>
+
+    <section id="v-set" class="view">
+      <div class="card">
+        <div style="font-weight:800;font-size:16px">Chave Pix real (BCB EMVCo)</div>
+        <label class="f" for="s-type">Tipo de chave</label>
+        <select id="s-type">
+          <option value="CPF">CPF</option>
+          <option value="CNPJ">CNPJ</option>
+          <option value="EMAIL">E-mail</option>
+          <option value="PHONE">Telefone (+55)</option>
+          <option value="EVP">Chave aleatória (EVP)</option>
+        </select>
+        <label class="f" for="s-key">Chave Pix</label>
+        <input id="s-key" placeholder="Ex.: 12345678901 ou email@loja.com">
+        <label class="f" for="s-name">Nome do recebedor (até 25 chars)</label>
+        <input id="s-name" maxlength="25" placeholder="Ex.: MINHA LOJA">
+        <label class="f" for="s-city">Cidade (até 15 chars)</label>
+        <input id="s-city" maxlength="15" placeholder="Ex.: SAO PAULO">
+        <button type="button" class="btn btn-p mt12" data-action="save-pix">Salvar Pix</button>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:800;font-size:16px">Conta bancária e PIN</div>
+        <label class="f" for="s-bank">Banco</label>
+        <input id="s-bank" placeholder="Ex.: Nubank, Inter, Itaú...">
+        <div class="grid2">
+          <div><label class="f" for="s-ag">Agência</label><input id="s-ag" placeholder="0001"></div>
+          <div><label class="f" for="s-acc">Conta</label><input id="s-acc" placeholder="12345-6"></div>
+        </div>
+        <label class="f" for="s-hold">Favorecido</label>
+        <input id="s-hold" placeholder="Nome completo ou razão social">
+        <button type="button" class="btn btn-s mt12" data-action="save-bank">Salvar conta</button>
+        <button type="button" class="btn btn-s mt8" data-action="pin">Criar / alterar PIN</button>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:800;font-size:16px">Taxas manuais (%)</div>
+        <div class="grid2">
+          <div><label class="f" for="s-fd">Débito (%)</label><input id="s-fd" type="number" step="0.01" min="0" max="30"></div>
+          <div><label class="f" for="s-fc">Crédito 1x (%)</label><input id="s-fc" type="number" step="0.01" min="0" max="30"></div>
+        </div>
+        <label class="f" for="s-fi">Adicional por parcela (%)</label>
+        <input id="s-fi" type="number" step="0.01" min="0" max="10">
+        <button type="button" class="btn btn-s mt12" data-action="save-fees">Salvar taxas</button>
+        <div class="note">O QR Code Pix é oficial (EMVCo + CRC16) e abre em qualquer banco. Confirmações de pagamento, cartão e envios bancários são manuais neste app local.</div>
+      </div>
+    </section>
+  </main>
+
+  <nav class="nav">
+    <button type="button" class="nb on" data-action="tab" data-tab="pos"><span class="ic">▤</span><span>Cobrar</span></button>
+    <button type="button" class="nb" data-action="tab" data-tab="bank"><span class="ic">◈</span><span>Banco</span></button>
+    <button type="button" class="nb" data-action="tab" data-tab="ext"><span class="ic">≡</span><span>Extrato</span></button>
+    <button type="button" class="nb" data-action="tab" data-tab="set"><span class="ic">⚙</span><span>Ajustes</span></button>
+  </nav>
+</div>
+
+<div id="ov" class="ov" role="dialog" aria-modal="true"><div id="md" class="modal"></div></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const SK = "ppx_cfg_v2", TK = "ppx_tx_v2", PK = "ppx_pin_v2";
+  const DEF = {
+    pixType: "CPF", pixKey: "", name: "", city: "SAO PAULO",
+    bank: "", ag: "", acc: "", hold: "",
+    fd: 1.49, fc: 3.19, fi: 1.15
+  };
+
+  /* ===== ARMAZENAMENTO SEGURO (nunca trava se localStorage for bloqueado) ===== */
+  const mem = Object.create(null);
+  function sGet(k) {
+    try { return localStorage.getItem(k); }
+    catch { return Object.prototype.hasOwnProperty.call(mem, k) ? mem[k] : null; }
+  }
+  function sSet(k, v) {
+    mem[k] = v;
+    try { localStorage.setItem(k, v); } catch {}
+  }
+  function load(k, fb, merge) {
+    try {
+      const r = sGet(k);
+      if (!r) return merge ? { ...fb } : fb;
+      const p = JSON.parse(r);
+      return merge ? { ...fb, ...p } : p;
+    } catch { return merge ? { ...fb } : fb; }
+  }
+
+  const S = {
+    cfg: load(SK, DEF, true),
+    tx: Array.isArray(load(TK, [], false)) ? load(TK, [], false) : [],
+    raw: "", desc: "", m: "PIX", inst: 1,
+    tab: "pos", flt: "ALL", hide: false
+  };
+  const saveCfg = () => sSet(SK, JSON.stringify(S.cfg));
+  const saveTx = () => sSet(TK, JSON.stringify(S.tx));
+
+  const $ = (q) => document.querySelector(q);
+  const $$ = (q) => Array.from(document.querySelectorAll(q));
+
+  function el(tag, attrs, kids) {
+    const n = document.createElement(tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) {
+        if (k === "class") n.className = v;
+        else if (k === "text") n.textContent = v;
+        else if (k.startsWith("on") && typeof v === "function") n.addEventListener(k.slice(2), v);
+        else n.setAttribute(k, String(v));
+      }
+    }
+    if (kids) for (const c of kids) if (c) n.appendChild(c);
+    return n;
+  }
+
+  let toastTimer = 0;
+  function toast(msg) {
+    const t = $("#toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+  }
+
+  const brl = (c) => (c / 100).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const fmtBrl = (c) => "R$ " + brl(c);
+  const norm = (s, max) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9 ]/g, " ").replace(/\s+/g, " ").trim().toUpperCase().slice(0, max);
+
+  function feeRate() {
+    if (S.m === "DEBIT") return Number(S.cfg.fd) || 0;
+    if (S.m === "CREDIT") return (Number(S.cfg.fc) || 0) + Math.max(0, S.inst - 1) * (Number(S.cfg.fi) || 0);
+    return 0;
+  }
+  function balance() {
+    let total = 0;
+    for (const t of S.tx) {
+      if (t.status === "PAID" && t.type !== "BANK") total += t.net;
+      if (t.status === "SENT" && t.type === "BANK") total -= t.gross;
+    }
+    return total;
+  }
+  function randBytes(n) {
+    const a = new Uint8Array(n);
+    try {
+      if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+      else for (let i = 0; i < n; i++) a[i] = Math.floor(Math.random() * 256);
+    } catch {
+      for (let i = 0; i < n; i++) a[i] = Math.floor(Math.random() * 256);
+    }
+    return a;
+  }
+  function makeTxId() {
+    const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    return "PXP" + Array.from(randBytes(8), (b) => chars[b % chars.length]).join("");
+  }
+
+  /* ===== PIX BCB EMVCo BR CODE + CRC16-CCITT ===== */
+  function tlv(id, val) {
+    return id + String(val.length).padStart(2, "0") + val;
+  }
+  function crc16(str) {
+    let c = 0xFFFF;
+    for (let i = 0; i < str.length; i++) {
+      c ^= str.charCodeAt(i) << 8;
+      for (let j = 0; j < 8; j++) c = (c & 0x8000) ? ((c << 1) ^ 0x1021) & 0xFFFF : (c << 1) & 0xFFFF;
+    }
+    return c.toString(16).toUpperCase().padStart(4, "0");
+  }
+  function cleanPixKey(type, raw) {
+    const s = String(raw || "").trim();
+    if (!s) return "";
+    if (type === "CPF") return s.replace(/\D/g, "").slice(0, 11);
+    if (type === "CNPJ") return s.replace(/\D/g, "").slice(0, 14);
+    if (type === "PHONE") {
+      const d = s.replace(/\D/g, "");
+      if (d.startsWith("55") && d.length >= 12) return "+" + d;
+      return d.length >= 10 ? "+55" + d : "";
+    }
+    if (type === "EMAIL") return s.includes("@") ? s.toLowerCase() : "";
+    return s;
+  }
+  function validPixKey(type, key) {
+    if (type === "CPF") return key.length === 11;
+    if (type === "CNPJ") return key.length === 14;
+    if (type === "PHONE") return /^\+55\d{10,11}$/.test(key);
+    if (type === "EMAIL") return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(key);
+    return key.length >= 16;
+  }
+  function buildPix(cents, txId, desc) {
+    const key = cleanPixKey(S.cfg.pixType, S.cfg.pixKey);
+    if (!validPixKey(S.cfg.pixType, key)) return { ok: false };
+    let mai = tlv("00", "br.gov.bcb.pix") + tlv("01", key);
+    const d = norm(desc, 25);
+    if (d) mai += tlv("02", d);
+    const name = norm(S.cfg.name, 25) || "LOJA PONTOPIX";
+    const city = norm(S.cfg.city, 15) || "SAO PAULO";
+    const base =
+      tlv("00", "01") + tlv("01", "11") + tlv("26", mai) +
+      tlv("52", "0000") + tlv("53", "986") +
+      tlv("54", (cents / 100).toFixed(2)) +
+      tlv("58", "BR") + tlv("59", name) + tlv("60", city) +
+      tlv("62", tlv("05", txId || "***")) + "6304";
+    return { ok: true, payload: base + crc16(base) };
+  }
+
+  /* ===== QR CODE ISO/IEC 18004 (Nível M, versões 1–10) ===== */
+  const QR = (() => {
+    const EXP = new Uint8Array(512), LOG = new Uint8Array(256);
+    for (let i = 0, x = 1; i < 255; i++) {
+      EXP[i] = x; LOG[x] = i; x <<= 1; if (x & 256) x ^= 285;
+    }
+    for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+    const mul = (a, b) => (a && b) ? EXP[LOG[a] + LOG[b]] : 0;
+    function rs(data, ecLen) {
+      let g = [1];
+      for (let i = 0; i < ecLen; i++) {
+        const ng = new Array(g.length + 1).fill(0);
+        for (let j = 0; j < g.length; j++) { ng[j] ^= g[j]; ng[j + 1] ^= mul(g[j], EXP[i]); }
+        g = ng;
+      }
+      const res = new Uint8Array(data.length + ecLen);
+      res.set(data);
+      for (let i = 0; i < data.length; i++) {
+        const f = res[i];
+        if (f) for (let j = 0; j < g.length; j++) res[i + j] ^= mul(g[j], f);
+      }
+      return res.slice(data.length);
+    }
+    const SPEC = [
+      null,
+      [16,10,1,16,0,0,[]],
+      [28,16,1,28,0,0,[6,18]],
+      [44,26,1,44,0,0,[6,22]],
+      [64,18,2,32,0,0,[6,26]],
+      [86,24,2,43,0,0,[6,30]],
+      [108,16,4,27,0,0,[6,34]],
+      [124,18,4,31,0,0,[6,22,38]],
+      [154,22,2,38,2,39,[6,24,42]],
+      [182,22,3,36,2,37,[6,26,46]],
+      [216,26,4,43,1,44,[6,28,50]]
+    ];
+    function bch(val, poly, deg) {
+      let r = val << deg;
+      for (let i = 31; i >= deg; i--) if ((r >>> i) & 1) r ^= poly << (i - deg);
+      return ((val << deg) | r) >>> 0;
+    }
+    function encode(text) {
+      const bytes = new TextEncoder().encode(text);
+      let ver = 0;
+      for (let v = 1; v <= 10; v++) {
+        const cap = SPEC[v][0], hdr = 4 + (v >= 10 ? 16 : 8);
+        if (hdr + bytes.length * 8 <= cap * 8) { ver = v; break; }
+      }
+      if (!ver) return null;
+      const [cap, ecLen, g1n, g1d, g2n, g2d, align] = SPEC[ver];
+      const bits = [];
+      const push = (v, l) => { for (let i = l - 1; i >= 0; i--) bits.push((v >>> i) & 1); };
+      push(4, 4); push(bytes.length, ver >= 10 ? 16 : 8);
+      for (const b of bytes) push(b, 8);
+      const maxBits = cap * 8;
+      for (let i = 0; i < 4 && bits.length < maxBits; i++) bits.push(0);
+      while (bits.length % 8) bits.push(0);
+      const code = [];
+      for (let i = 0; i < bits.length; i += 8) {
+        let b = 0; for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+        code.push(b);
+      }
+      for (let i = 0; code.length < cap; i++) code.push(i % 2 ? 0x11 : 0xEC);
+      const dBlocks = [], eBlocks = [];
+      let off = 0;
+      for (let i = 0; i < g1n; i++) { const b = code.slice(off, off + g1d); off += g1d; dBlocks.push(b); eBlocks.push(rs(b, ecLen)); }
+      for (let i = 0; i < g2n; i++) { const b = code.slice(off, off + g2d); off += g2d; dBlocks.push(b); eBlocks.push(rs(b, ecLen)); }
+      const stream = [];
+      const maxD = Math.max(...dBlocks.map((b) => b.length));
+      for (let i = 0; i < maxD; i++) for (const b of dBlocks) if (i < b.length) stream.push(b[i]);
+      for (let i = 0; i < ecLen; i++) for (const b of eBlocks) stream.push(b[i]);
+
+      const size = ver * 4 + 17;
+      const m = Array.from({ length: size }, () => new Int8Array(size).fill(-1));
+      const f = Array.from({ length: size }, () => new Uint8Array(size));
+      const set = (r, c, v) => { if (r >= 0 && c >= 0 && r < size && c < size) { m[r][c] = v ? 1 : 0; f[r][c] = 1; } };
+      function finder(r0, c0) {
+        for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) {
+          const on = r >= 0 && r <= 6 && c >= 0 && c <= 6 && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+          set(r0 + r, c0 + c, on);
+        }
+      }
+      finder(0, 0); finder(0, size - 7); finder(size - 7, 0);
+      for (let i = 8; i < size - 8; i++) { set(6, i, !(i % 2)); set(i, 6, !(i % 2)); }
+      for (const r of align) for (const c of align) {
+        if ((r === 6 && c === 6) || (r === 6 && c === size - 7) || (r === size - 7 && c === 6)) continue;
+        for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
+          set(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1);
+        }
+      }
+      for (let i = 0; i < 9; i++) { if (i !== 6) { f[8][i] = 1; f[i][8] = 1; } }
+      for (let i = 0; i < 8; i++) { f[8][size - 1 - i] = 1; f[size - 1 - i][8] = 1; }
+      set(size - 8, 8, 1);
+      if (ver >= 7) {
+        const vb = bch(ver, 0x1F25, 12);
+        for (let k = 0; k < 18; k++) {
+          const bit = (vb >>> k) & 1;
+          set(Math.floor(k / 3), size - 11 + (k % 3), bit);
+          set(size - 11 + (k % 3), Math.floor(k / 3), bit);
+        }
+      }
+      const sBits = [];
+      for (const b of stream) for (let i = 7; i >= 0; i--) sBits.push((b >>> i) & 1);
+      let idx = 0, up = true;
+      for (let c = size - 1; c > 0; c -= 2) {
+        if (c === 6) c--;
+        for (let s = 0; s < size; s++) {
+          const r = up ? size - 1 - s : s;
+          for (let d = 0; d < 2; d++) {
+            const cc = c - d;
+            if (!f[r][cc]) m[r][cc] = idx < sBits.length ? sBits[idx++] : 0;
+          }
+        }
+        up = !up;
+      }
+      const mask = 0;
+      for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) {
+        if (!f[r][c] && ((r + c) % 2 === 0)) m[r][c] ^= 1;
+      }
+      const fmt = (bch((0 << 3) | mask, 0x537, 10) ^ 0x5412) >>> 0;
+      const bAt = (i) => (fmt >>> i) & 1;
+      const c1 = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+      for (let i = 0; i < 15; i++) m[c1[i][0]][c1[i][1]] = bAt(14 - i);
+      for (let i = 0; i < 8; i++) m[8][size - 1 - i] = bAt(i);
+      for (let i = 0; i < 7; i++) m[size - 7 + i][8] = bAt(8 + i);
+      m[size - 8][8] = 1;
+      return { size, m };
+    }
+    function draw(text, canvas) {
+      const qr = encode(text);
+      if (!qr || !canvas || !canvas.getContext) return false;
+      const q = 4, total = qr.size + q * 2, px = 320;
+      canvas.width = px; canvas.height = px;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, px, px);
+      const cell = px / total;
+      ctx.fillStyle = "#062017";
+      for (let r = 0; r < qr.size; r++) for (let c = 0; c < qr.size; c++) {
+        if (qr.m[r][c]) {
+          const x = Math.floor((c + q) * cell), y = Math.floor((r + q) * cell);
+          ctx.fillRect(x, y, Math.ceil((c + q + 1) * cell) - x, Math.ceil((r + q + 1) * cell) - y);
+        }
+      }
+      return true;
+    }
+    return { encode, draw };
+  })();
+
+  /* ===== PIN COM HASH PBKDF2-SHA256 + BLOQUEIO DE 5 TENTATIVAS ===== */
+  const getPin = () => load(PK, null, false);
+  const hasPin = () => { const p = getPin(); return !!(p && p.h && p.s); };
+  async function hashPin(pin, saltHex) {
+    const enc = new TextEncoder().encode(pin);
+    try {
+      if (window.crypto && crypto.subtle) {
+        const salt = new Uint8Array(saltHex.match(/.{2}/g).map((x) => parseInt(x, 16)));
+        const k = await crypto.subtle.importKey("raw", enc, "PBKDF2", false, ["deriveBits"]);
+        const b = await crypto.subtle.deriveBits({ name: "PBKDF2", salt, iterations: 120000, hash: "SHA-256" }, k, 256);
+        return Array.from(new Uint8Array(b), (x) => x.toString(16).padStart(2, "0")).join("");
+      }
+    } catch {}
+    let h = 0x811c9dc5;
+    const mix = new TextEncoder().encode(saltHex + ":" + pin);
+    for (let r = 0; r < 5000; r++) for (const b of mix) { h ^= b; h = Math.imul(h, 0x01000193) >>> 0; }
+    return "fb_" + h.toString(16).padStart(8, "0");
+  }
+  function ctEq(a, b) {
+    if (a.length !== b.length) return false;
+    let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
+    return d === 0;
+  }
+  async function setPin(pin) {
+    const salt = Array.from(randBytes(16), (b) => b.toString(16).padStart(2, "0")).join("");
+    const h = await hashPin(pin, salt);
+    sSet(PK, JSON.stringify({ h, s: salt, fail: 0, lock: 0 }));
+  }
+  async function chkPin(pin) {
+    const p = getPin();
+    if (!p || !p.h || !p.s) return { st: "NONE" };
+    const now = Date.now();
+    if (p.lock && p.lock > now) return { st: "LOCK", sec: Math.ceil((p.lock - now) / 1000) };
+    const cand = await hashPin(pin, p.s);
+    if (ctEq(p.h, cand)) { p.fail = 0; p.lock = 0; sSet(PK, JSON.stringify(p)); return { st: "OK" }; }
+    p.fail = (p.fail || 0) + 1;
+    if (p.fail >= 5) { p.fail = 0; p.lock = now + 30000; sSet(PK, JSON.stringify(p)); return { st: "LOCK", sec: 30 }; }
+    sSet(PK, JSON.stringify(p));
+    return { st: "ERR", rem: 5 - p.fail };
+  }
+
+  /* ===== CÓPIA SEGURA ===== */
+  function copyText(txt, okMsg) {
+    const fallback = () => {
+      try {
+        const ta = el("textarea", { style: "position:fixed;opacity:0" });
+        ta.value = txt; document.body.appendChild(ta); ta.select();
+        document.execCommand("copy"); ta.remove();
+        toast(okMsg || "Copiado!");
+      } catch { toast("Selecione e copie o código manualmente."); }
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => toast(okMsg || "Copiado!"), fallback);
+    } else fallback();
+  }
+
+  /* ===== MODAIS ===== */
+  function openModal(nodes) {
+    const md = $("#md"); md.textContent = "";
+    for (const n of nodes) if (n) md.appendChild(n);
+    $("#ov").classList.add("open");
+  }
+  function closeModal() { $("#ov").classList.remove("open"); }
+  function modalHead(title) {
+    return el("div", { class: "row", style: "margin-bottom:10px" }, [
+      el("h2", { text: title }),
+      el("button", { class: "close", type: "button", text: "×", "aria-label": "Fechar", onclick: closeModal })
+    ]);
+  }
+
+  function openPinModal(mode, title, onOk) {
+    let val = "", first = "", step = mode;
+    const msg = el("div", { class: "lbl", style: "text-align:center;min-height:18px;margin-bottom:4px" });
+    const dots = el("div", { class: "pin-dots" }, [0,1,2,3,4,5].map(() => el("span", { class: "dot" })));
+    const paint = () => Array.from(dots.children).forEach((d, i) => d.classList.toggle("on", i < val.length));
+    const setMsg = (t, err) => { msg.textContent = t; msg.style.color = err ? "#FCA5A5" : ""; };
+    setMsg(step === "NEW1" ? "Crie um PIN de 4 a 6 dígitos" : step === "OLD" ? "Digite o PIN atual" : "Digite seu PIN para confirmar");
+
+    const submit = async () => {
+      if (val.length < 4) return setMsg("Mínimo 4 dígitos.", true);
+      if (step === "OLD") {
+        const r = await chkPin(val); val = ""; paint();
+        if (r.st === "OK") { step = "NEW1"; return setMsg("Digite o novo PIN (4 a 6 dígitos)"); }
+        return setMsg(r.st === "LOCK" ? "Bloqueado por " + r.sec + "s." : "PIN incorreto (" + r.rem + " restantes).", true);
+      }
+      if (step === "NEW1") { first = val; val = ""; paint(); step = "NEW2"; return setMsg("Repita o novo PIN"); }
+      if (step === "NEW2") {
+        if (val !== first) { val = ""; first = ""; paint(); step = "NEW1"; return setMsg("PINs diferentes. Tente novamente.", true); }
+        await setPin(val); toast("PIN salvo com segurança!"); closeModal(); renderAll();
+        if (onOk) onOk();
+        return;
+      }
+      const r = await chkPin(val); val = ""; paint();
+      if (r.st === "OK") { closeModal(); if (onOk) onOk(); }
+      else setMsg(r.st === "LOCK" ? "Bloqueado por " + r.sec + "s." : "PIN incorreto (" + r.rem + " restantes).", true);
+    };
+
+    const pad = el("div", { class: "kp", style: "margin-top:8px" });
+    ["1","2","3","4","5","6","7","8","9","C","0","⌫"].forEach((k) => {
+      pad.appendChild(el("button", {
+        type: "button", class: "kb", text: k,
+        onclick: () => {
+          if (k === "C") val = "";
+          else if (k === "⌫") val = val.slice(0, -1);
+          else if (val.length < 6) val += k;
+          paint();
+        }
+      }));
+    });
+    openModal([
+      modalHead(title),
+      msg, dots, pad,
+      el("button", { type: "button", class: "btn btn-p", text: "Confirmar", onclick: submit })
+    ]);
+  }
+
+  function openPixModal(tx) {
+    const cv = el("canvas", { "aria-label": "QR Code Pix" });
+    QR.draw(tx.pix, cv);
+    openModal([
+      modalHead("Cobrança Pix"),
+      el("div", { style: "text-align:center;font-size:28px;font-weight:800", text: fmtBrl(tx.gross) }),
+      el("div", { class: "lbl", style: "text-align:center", text: "TXID: " + tx.txId }),
+      el("div", { class: "qr-wrap" }, [cv]),
+      el("div", { class: "code-box", text: tx.pix }),
+      el("button", { type: "button", class: "btn btn-s", text: "Copiar Pix Copia e Cola", onclick: () => copyText(tx.pix, "Código Pix copiado!") }),
+      el("button", {
+        type: "button", class: "btn btn-p mt8", text: "Confirmar recebimento manual",
+        onclick: () => { tx.status = "PAID"; saveTx(); S.raw = ""; S.desc = ""; closeModal(); renderAll(); toast("Pix confirmado manualmente!"); }
+      }),
+      el("div", { class: "note", text: "Confira o valor no app do seu banco antes de confirmar. Não há baixa automática sem PSP." })
+    ]);
+  }
+
+  function openCashModal(cents) {
+    const inp = el("input", { type: "number", step: "0.01", min: "0", placeholder: brl(cents) });
+    const ch = el("div", { class: "lbl mt8", text: "Troco: R$ 0,00" });
+    inp.addEventListener("input", () => {
+      const rec = Math.round((parseFloat(String(inp.value).replace(",", ".")) || 0) * 100);
+      ch.textContent = rec >= cents ? "Troco: " + fmtBrl(rec - cents) : "Falta: " + fmtBrl(cents - rec);
+    });
+    openModal([
+      modalHead("Dinheiro"),
+      el("div", { style: "font-size:26px;font-weight:800;text-align:center", text: fmtBrl(cents) }),
+      el("label", { class: "f", text: "Valor recebido (R$)" }), inp, ch,
+      el("button", {
+        type: "button", class: "btn btn-p mt12", text: "Registrar pagamento",
+        onclick: () => {
+          S.tx.unshift({ id: Date.now(), txId: makeTxId(), type: "CASH", status: "PAID", gross: cents, fee: 0, net: cents, inst: 1, desc: S.desc, pix: "", dest: "", at: Date.now() });
+          saveTx(); S.raw = ""; S.desc = ""; closeModal(); renderAll(); toast("Venda em dinheiro registrada!");
+        }
+      })
+    ]);
+  }
+
+  function openCardModal(cents) {
+    const rate = feeRate(), fee = Math.round(cents * rate / 100), net = cents - fee;
+    const isCr = S.m === "CREDIT";
+    openModal([
+      modalHead(isCr ? "Crédito " + S.inst + "x" : "Débito"),
+      el("div", { style: "font-size:28px;font-weight:800;text-align:center", text: fmtBrl(cents) }),
+      el("div", { class: "lbl", style: "text-align:center;margin-top:4px", text: "Taxa: " + rate.toFixed(2) + "% • Líquido: " + fmtBrl(net) }),
+      el("div", { class: "note", text: "Este HTML não lê chip ou NFC diretamente. Passe o cartão na sua maquininha física/PSP e registre a aprovação abaixo." }),
+      el("button", {
+        type: "button", class: "btn btn-p mt12", text: "Marcar venda aprovada (manual)",
+        onclick: () => {
+          S.tx.unshift({ id: Date.now(), txId: makeTxId(), type: S.m, status: "PAID", gross: cents, fee, net, inst: isCr ? S.inst : 1, desc: S.desc, pix: "", dest: "", at: Date.now() });
+          saveTx(); S.raw = ""; S.desc = ""; closeModal(); renderAll(); toast("Venda registrada!");
+        }
+      })
+    ]);
+  }
+
+  function openReceipt(tx) {
+    const map = { PIX: "Pix", CREDIT: "Crédito " + (tx.inst || 1) + "x", DEBIT: "Débito", CASH: "Dinheiro", BANK: "Envio ao Banco" };
+    const stMap = { PAID: "Pago", PENDING: "Aguardando", SENT: "Enviado", REFUNDED: "Estornado" };
+    const summary = "PontoPix • " + (map[tx.type] || tx.type) + " • " + fmtBrl(tx.gross) + " • " + (stMap[tx.status] || tx.status) + " • ID: " + tx.txId;
+    const nodes = [
+      modalHead("Comprovante"),
+      el("div", { style: "font-size:26px;font-weight:800;text-align:center", text: fmtBrl(tx.gross) }),
+      el("div", { class: "lbl", style: "text-align:center;margin-bottom:8px", text: (map[tx.type] || tx.type) + " • " + (stMap[tx.status] || tx.status) }),
+      el("div", { class: "note", text: "ID: " + tx.txId + (tx.fee ? " • Líquido: " + fmtBrl(tx.net) : "") + (tx.desc ? " • " + tx.desc : "") + (tx.dest ? " • Destino: " + tx.dest : "") + " • " + new Date(tx.at).toLocaleString("pt-BR") }),
+      el("button", { type: "button", class: "btn btn-s mt12", text: "Copiar comprovante", onclick: () => copyText(summary, "Comprovante copiado!") })
+    ];
+    if (tx.type === "PIX" && tx.status === "PENDING" && tx.pix) {
+      nodes.push(el("button", { type: "button", class: "btn btn-p mt8", text: "Abrir QR Code Pix", onclick: () => openPixModal(tx) }));
+    }
+    if (tx.status === "PAID" && tx.type !== "BANK") {
+      nodes.push(el("button", {
+        type: "button", class: "btn btn-d mt8", text: "Estornar venda",
+        onclick: () => {
+          const doRef = () => { tx.status = "REFUNDED"; saveTx(); closeModal(); renderAll(); toast("Venda estornada."); };
+          if (hasPin()) openPinModal("CHECK", "PIN para estornar", doRef); else doRef();
+        }
+      }));
+    }
+    openModal(nodes);
+  }
+
+  /* ===== RENDER ===== */
+  function renderPos() {
+    const cents = Number(S.raw || "0");
+    $("#amt-val").textContent = brl(cents);
+    const go = $("#btn-go");
+    go.disabled = cents <= 0;
+    go.textContent = "Cobrar " + fmtBrl(cents);
+    $("#desc-btn").textContent = S.desc ? "✎ " + S.desc : "+ Descrição";
+    const ok = validPixKey(S.cfg.pixType, cleanPixKey(S.cfg.pixType, S.cfg.pixKey));
+    const pill = $("#pix-pill");
+    pill.textContent = ok ? "Pix ativo ✓" : "Configurar Pix";
+    pill.classList.toggle("ok", ok);
+    $$("#methods .mb").forEach((b) => b.classList.toggle("on", b.dataset.m === S.m));
+    const sel = $("#inst-sel");
+    sel.style.display = S.m === "CREDIT" ? "block" : "none";
+    const r = feeRate();
+    $("#fee-preview").textContent = r > 0 ? "Taxa " + r.toFixed(2) + "% • Líq. " + fmtBrl(cents - Math.round(cents * r / 100)) : "Sem taxa";
+  }
+  function renderBank() {
+    const bal = balance();
+    $("#bal-val").textContent = S.hide ? "R$ •••••" : fmtBrl(bal);
+    $("#btn-hide").textContent = S.hide ? "Mostrar" : "Ocultar";
+    $("#bank-summary").textContent = S.cfg.bank ? (S.cfg.bank + " • Ag " + (S.cfg.ag || "-") + " • Cc " + (S.cfg.acc || "-")) : "Configure sua conta em Ajustes";
+    $("#pin-status").textContent = hasPin() ? "PIN ativo e protegido" : "PIN não criado (obrigatório p/ enviar)";
+    $("#btn-send-all").disabled = bal <= 0;
+    const list = $("#tr-list"); list.textContent = "";
+    const trs = S.tx.filter((t) => t.type === "BANK");
+    if (!trs.length) { list.appendChild(el("div", { class: "lbl mt8", text: "Nenhuma transferência registrada ainda." })); return; }
+    trs.forEach((t) => list.appendChild(el("button", {
+      type: "button", class: "tx-item", onclick: () => openReceipt(t)
+    }, [
+      el("div", { class: "tx-meta" }, [
+        el("span", { class: "tx-title", text: "Envio ao banco" }),
+        el("span", { class: "tx-sub", text: t.dest || "Conta configurada" })
+      ]),
+      el("div", { class: "tx-val", text: "-" + fmtBrl(t.gross) })
+    ])));
+  }
+  function renderExt() {
+    const list = $("#ext-list"); list.textContent = "";
+    $$("#v-ext .chip").forEach((c) => c.classList.toggle("on", c.dataset.f === S.flt));
+    const items = S.tx.filter((t) => {
+      if (S.flt === "PIX") return t.type === "PIX";
+      if (S.flt === "CARD") return t.type === "CREDIT" || t.type === "DEBIT";
+      if (S.flt === "BANK") return t.type === "BANK";
+      return true;
+    });
+    if (!items.length) { list.appendChild(el("div", { class: "card lbl", text: "Nenhuma movimentação encontrada." })); return; }
+    const names = { PIX: "Pix", CREDIT: "Crédito", DEBIT: "Débito", CASH: "Dinheiro", BANK: "Envio Banco" };
+    const sts = { PAID: ["Pago", "st-ok"], PENDING: ["Pendente", "st-pe"], SENT: ["Enviado", "st-ok"], REFUNDED: ["Estornado", "st-er"] };
+    items.forEach((t) => {
+      const [sl, sc] = sts[t.status] || [t.status, "st-pe"];
+      list.appendChild(el("button", {
+        type: "button", class: "tx-item", onclick: () => openReceipt(t)
+      }, [
+        el("div", { class: "tx-meta" }, [
+          el("span", { class: "tx-title", text: names[t.type] || t.type }),
+          el("span", { class: "tx-sub", text: (t.desc ? t.desc + " • " : "") + new Date(t.at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }) })
+        ]),
+        el("div", { class: "tx-val" }, [
+          el("div", { text: (t.type === "BANK" ? "-" : "") + fmtBrl(t.gross) }),
+          el("span", { class: "st " + sc, text: sl })
+        ])
+      ]));
+    });
+  }
+  function syncForms() {
+    $("#s-type").value = S.cfg.pixType;
+    $("#s-key").value = S.cfg.pixKey;
+    $("#s-name").value = S.cfg.name;
+    $("#s-city").value = S.cfg.city;
+    $("#s-bank").value = S.cfg.bank;
+    $("#s-ag").value = S.cfg.ag;
+    $("#s-acc").value = S.cfg.acc;
+    $("#s-hold").value = S.cfg.hold;
+    $("#s-fd").value = S.cfg.fd;
+    $("#s-fc").value = S.cfg.fc;
+    $("#s-fi").value = S.cfg.fi;
+  }
+  function renderAll() {
+    try { renderPos(); renderBank(); renderExt(); } catch { toast("Erro ao atualizar tela."); }
+  }
+  function goTab(tab) {
+    S.tab = tab;
+    $$(".view").forEach((v) => v.classList.toggle("on", v.id === "v-" + tab));
+    $$(".nb").forEach((b) => b.classList.toggle("on", b.dataset.tab === tab));
+    if (tab === "set") syncForms();
+    renderAll();
+  }
+
+  /* ===== AÇÕES CENTRALIZADAS (delegação — funciona em qualquer clique) ===== */
+  const instSel = $("#inst-sel");
+  for (let i = 1; i <= 12; i++) instSel.appendChild(el("option", { value: i, text: i + "x" }));
+  instSel.addEventListener("change", () => { S.inst = Number(instSel.value) || 1; renderPos(); });
+
+  $("#ov").addEventListener("click", (e) => { if (e.target.id === "ov") closeModal(); });
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target && e.target.closest ? e.target.closest("[data-action]") : null;
+    if (!btn || btn.disabled) return;
+    const act = btn.dataset.action;
+
+    if (act === "tab") { goTab(btn.dataset.tab); return; }
+    if (act === "clear") { S.raw = ""; S.desc = ""; renderPos(); return; }
+    if (act === "method") { S.m = btn.dataset.m; renderPos(); return; }
+    if (act === "hide") { S.hide = !S.hide; renderBank(); return; }
+    if (act === "filter") { S.flt = btn.dataset.f; renderExt(); return; }
+
+    if (act === "key") {
+      const k = btn.dataset.k;
+      if (k === "DEL") S.raw = S.raw.slice(0, -1);
+      else {
+        const next = (S.raw + k).replace(/^0+/, "");
+        if (next.length <= 8) S.raw = next;
+      }
+      renderPos();
+      return;
+    }
+
+    if (act === "desc") {
+      const inp = el("input", { value: S.desc, maxlength: "40", placeholder: "Ex.: Café, Corte, Pedido #12" });
+      openModal([
+        modalHead("Descrição"),
+        inp,
+        el("button", { type: "button", class: "btn btn-p mt12", text: "Salvar", onclick: () => { S.desc = inp.value.trim(); closeModal(); renderPos(); } })
+      ]);
+      setTimeout(() => inp.focus(), 40);
+      return;
+    }
+
+    if (act === "charge") {
+      const cents = Number(S.raw || "0");
+      if (cents <= 0) return;
+      if (S.m === "PIX") {
+        const txId = makeTxId();
+        const built = buildPix(cents, txId, S.desc);
+        if (!built.ok) { toast("Configure uma chave Pix válida em Ajustes."); goTab("set"); return; }
+        const tx = { id: Date.now(), txId, type: "PIX", status: "PENDING", gross: cents, fee: 0, net: cents, inst: 1, desc: S.desc, pix: built.payload, dest: "", at: Date.now() };
+        S.tx.unshift(tx); saveTx(); renderAll(); openPixModal(tx);
+      } else if (S.m === "CASH") openCashModal(cents);
+      else openCardModal(cents);
+      return;
+    }
+
+    if (act === "pin") {
+      openPinModal(hasPin() ? "OLD" : "NEW1", hasPin() ? "Alterar PIN" : "Criar PIN");
+      return;
+    }
+
+    if (act === "send") {
+      const bal = balance();
+      if (bal <= 0) return toast("Sem saldo disponível para enviar.");
+      if (!S.cfg.bank) { toast("Configure sua conta bancária em Ajustes."); goTab("set"); return; }
+      const pct = Number(btn.dataset.pct) || 100;
+      const amt = Math.round(bal * pct / 100);
+      const dest = S.cfg.bank + " • Ag " + (S.cfg.ag || "-") + " • Cc " + (S.cfg.acc || "-");
+      const commit = () => {
+        S.tx.unshift({ id: Date.now(), txId: makeTxId(), type: "BANK", status: "SENT", gross: amt, fee: 0, net: amt, inst: 1, desc: "Envio manual", pix: "", dest, at: Date.now() });
+        saveTx(); renderAll(); toast("Envio registrado: " + fmtBrl(amt));
+      };
+      if (!hasPin()) {
+        toast("Crie seu PIN antes de enviar ao banco.");
+        openPinModal("NEW1", "Criar PIN de envio", commit);
+      } else openPinModal("CHECK", "Confirmar envio " + fmtBrl(amt), commit);
+      return;
+    }
+
+    if (act === "save-pix") {
+      const t = $("#s-type").value, k = cleanPixKey(t, $("#s-key").value);
+      if (!validPixKey(t, k)) return toast("Chave Pix inválida para o tipo escolhido.");
+      S.cfg.pixType = t; S.cfg.pixKey = k;
+      S.cfg.name = $("#s-name").value.trim() || "LOJA PONTOPIX";
+      S.cfg.city = $("#s-city").value.trim() || "SAO PAULO";
+      saveCfg(); syncForms(); renderAll(); toast("Chave Pix salva!");
+      return;
+    }
+
+    if (act === "save-bank") {
+      S.cfg.bank = $("#s-bank").value.trim();
+      S.cfg.ag = $("#s-ag").value.trim();
+      S.cfg.acc = $("#s-acc").value.trim();
+      S.cfg.hold = $("#s-hold").value.trim();
+      saveCfg(); renderAll(); toast("Conta bancária salva!");
+      return;
+    }
+
+    if (act === "save-fees") {
+      S.cfg.fd = Math.max(0, Math.min(30, parseFloat($("#s-fd").value) || 0));
+      S.cfg.fc = Math.max(0, Math.min(30, parseFloat($("#s-fc").value) || 0));
+      S.cfg.fi = Math.max(0, Math.min(10, parseFloat($("#s-fi").value) || 0));
+      saveCfg(); renderAll(); toast("Taxas atualizadas!");
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (S.tab !== "pos" || $("#ov").classList.contains("open")) return;
+    if (e.target && /^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
+    if (/^\d$/.test(e.key)) {
+      const next = (S.raw + e.key).replace(/^0+/, "");
+      if (next.length <= 8) { S.raw = next; renderPos(); }
+    } else if (e.key === "Backspace") {
+      S.raw = S.raw.slice(0, -1); renderPos();
+    } else if (e.key === "Escape") closeModal();
+  });
+
+  syncForms();
+  renderAll();
+})();
+</script>
+</body>
+</html>
